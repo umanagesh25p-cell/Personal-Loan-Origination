@@ -1,44 +1,82 @@
 # Personal Loan Origination
 
-A Salesforce project by Duda Uma Nagesh, ANITS.
+**Salesforce CRM · Banking and retail lending**  
+Duda Uma Nagesh · Anil Neerukonda Institute of Technology and Sciences (ANITS)
 
-Loan officers can record applicants and loan terms, estimate monthly instalments (EMIs) and verify supporting documents. The Apex trigger checks loan terms against configurable policy limits and flags applications for senior approval. The Lightning component displays the documents linked to a loan and refreshes after verification.
+Loan officers at the fictional Meridian National Bank use this Salesforce app to track applications, estimate monthly instalments, verify documents and route loans for approval.
 
-**20 December 2026** · Second Salesforce org · **92% org-wide Apex coverage** · **100% pass rate**
+When a spreadsheet corrects an online request, the officer can update the existing loan by its request key. A second loan for the same borrower gets its own key, checklist and approval history.
 
-[Problem statement](Personal-Loan-Origination-Problem-Statement.pdf) · [Solution design and acceptance script](docs/Solution-Design.md) · [Field dictionary](docs/field-dictionary.csv)
+**92% org-wide Apex coverage** · **100% pass rate** · **200 applications and 400 document checks in the bulk test**  
+Second Salesforce org · 20 December 2026 · [Test results](#test-results)
 
-## Project overview
+[Problem statement](Personal-Loan-Origination-Problem-Statement.pdf) · [Solution design](docs/Solution-Design.md) · [Field dictionary](docs/field-dictionary.csv) · [10 acceptance scenarios](docs/Solution-Design.md#acceptance-walkthrough) · [Setup](#setup)
 
-Meridian National Bank receives personal loan requests from branches, online forms and bulk files. Salesforce links the request to a borrower, tracks supporting documents and routes complete cases for a decision. Managers can compare review queues by stage, channel and age.
+## How a loan moves through review
 
-## Problem statement
+The diagram shows the standard workflow in the demo org. [Setup](#setup) explains which parts need separate Salesforce configuration.
 
-A branch officer can receive a request online and again in a spreadsheet. If both entries are processed, two reviewers may work on the same case. Missing income proof can also go unnoticed, and a high-value request may reach a decision without a second review.
+```mermaid
+flowchart TD
+    A["Branch, online or bulk request"] --> B["Create or update the draft by request key"]
+    B --> C{"Identity and income verified?"}
+    C -->|No| D["Keep in Draft and show missing checks"]
+    D --> C
+    C -->|Yes| E["Loan Review Queue"]
+    E --> F{"Branch decision"}
+    F -->|Reject| G["Rejected"]
+    F -->|Approve| H{"Above ₹5,00,000?"}
+    H -->|No| I["Approved"]
+    H -->|Yes| J{"Senior decision"}
+    J -->|Approve| I
+    J -->|Reject| G
+    I --> K["Send decision notice"]
+    G --> K
+```
 
-## Objectives
+### Two applications, two approval paths
 
-- Capture branch, online and bulk applications in one place.
-- Link each request to the correct applicant and prevent duplicate imports.
-- Show which identity and income checks are still pending.
-- Check that each application is ready for review before submission.
-- Route high-value requests to a second reviewer.
-- Record decisions and notify applicants of the outcome.
-- Show managers where applications are waiting and for how long.
+| Demo record | Requested amount | What the reviewer sees in Approval History |
+| --- | ---: | --- |
+| LA-00009 | ₹3,00,000 | Branch approval completes the decision. |
+| LA-00012 | ₹7,50,000 | The loan stays Under Review after branch approval. Senior approval completes the decision. |
 
-## Source
+The [default loan policy](schema/main/default/customMetadata/Loan_Policy.Default.md-meta.xml) requires senior review **above** ₹5,00,000. A request for exactly ₹5,00,000 follows the branch-only path. The trigger evaluates this rule even when automatic monthly instalment calculation is disabled.
 
-| Directory | Contents |
+## Salesforce components
+
+| Capability | Implementation | Where to look |
+| --- | --- | --- |
+| Borrowers and requests | Loan Applicant and Loan Application use separate customer and request keys. Application Party links co-applicants and guarantors to a loan. | [Data model](docs/Solution-Design.md#entity-relationship-diagram) · [Object definitions](schema/main/default/objects) |
+| Intake and validation | Validation rules check the starting stage, monthly income and loan terms. Corrected imports reuse the request key. | [Validation rules](schema/main/default/objects/Loan_Application__c/validationRules) |
+| Document verification | A Lightning Web Component displays Document Check records. Its Apex controller checks that the selected document belongs to the loan before updating it. | [Checklist UI](ui/main/default/lwc/loanDocumentChecklist) · [Controller](apex/main/default/classes/LoanChecklistController.cls) |
+| Repayment estimate | The record trigger and REST endpoint share an Apex service for standard and zero-interest equated monthly instalments (EMIs). | [Trigger handler](apex/main/default/classes/LoanApplicationTriggerHandler.cls) · [EMI service](apex/main/default/classes/LoanEMIService.cls) · [REST API](apex/main/default/classes/LoanEMIRestAPI.cls) |
+| Background processing | Queueable Apex recalculates a single loan. Batch and scheduled Apex handle groups of loans. A platform event carries the calculation result. | [Queueable](apex/main/default/classes/LoanEMIQueueable.cls) · [Batch](apex/main/default/classes/LoanEMIBackfillBatch.cls) · [Scheduler](apex/main/default/classes/LoanEMIScheduler.cls) · [Subscriber](apex/main/default/triggers/EMICalculatedSubscriber.trigger) |
+| Review and notification | A record-triggered Flow checks for verified identity and income on the same loan. The approval process routes eligible cases and sends the decision notice. | [Demo org automation](docs/Solution-Design.md#automation-inventory) |
+
+### Access and reporting
+
+Loan records start private. Record sharing controls which requests a user can open. Field permissions control access to income, existing EMI and verification actions. In the [security walkthrough](docs/Solution-Design.md#security-matrix), a restricted officer can open LA-00007 but cannot open LA-00008.
+
+The dynamic dashboard shows workload by stage, channel and age for the current user. To check its totals, select **Online** and compare the count and amount with the source report under the same account. Use the missing-checks report to find applications that have no checklist yet.
+
+## Test results
+
+| Check | Recorded result |
 | --- | --- |
-| schema | Loan Applicant, Loan Application, Application Party and Document Check, validation rules, loan policy, automation settings, EMI event, review queue and test permissions |
-| apex | EMI calculators and REST endpoint, triggers, event publisher and subscriber, batch and scheduled jobs, checklist controller and tests |
-| ui | Loan Document Checklist Lightning web component and controller access permission set |
+| Apex deployment | 49 of 49 tests passed |
+| Separate Salesforce CLI run | 53 entries reported, 100% pass rate, zero failures and zero skips |
+| Org-wide Apex coverage | 92% against a project target above 90% |
+| Lowest class coverage | `LoanChecklistController` at 81% |
+| [Bulk reconciliation](apex/main/default/classes/LoanBulkReconciliationTest.cls) | 200 unique requests updated, 400 related checks preserved, zero failed updates |
 
-The source covers the loan schema, Apex and checklist. Configure queue members, user assignments, Lightning pages, flows and approvals separately. The queue has no source-org members. The org-wide automation setting is separate from its definition.
+The CLI report also lists four test setup methods. The [policy tests](apex/main/default/classes/LoanPolicyBoundaryTest.cls) cover missing configuration. Coverage measures the executable Apex lines exercised across the org. Browser behaviour, sharing, emails and reports have separate [acceptance checks](docs/Solution-Design.md#acceptance-walkthrough).
 
-## Reproduce the Apex test run
+## Setup
 
-Use Salesforce CLI and a fresh Developer Edition org with API 68.0 support and synthetic data. Run each command from the repository root. For an already connected org, use its alias and skip login.
+Use Salesforce CLI and a fresh Developer Edition org with API 68.0 support. Run the commands from the repository root using fictional data. If the org is already connected, skip login and replace `PLO_Test` with its alias.
+
+### 1. Deploy the schema and run Apex tests
 
 ```sh
 sf org login web --alias PLO_Test
@@ -48,38 +86,42 @@ sf project deploy start --target-org PLO_Test --source-dir apex --test-level Run
 sf apex run test --target-org PLO_Test --test-level RunLocalTests --code-coverage --result-format human --wait 30
 ```
 
-Use the test permission set only for the test administrator in an isolated org. It grants write access to loan and financial fields for test setup. Remove the assignment after testing. Give business users access according to their roles.
+Use `PLO_Apex_Test_Access` only for the test administrator in an isolated org. It grants write access to financial fields for test setup. Remove the assignment after testing.
 
-## Verification
-
-The second org reported **92% org-wide Apex coverage**, a **100% pass rate** and zero failures or skips on 20 December 2026. The deployment reported 49 passing tests. The separate CLI summary reported 53 tests and listed four test setup methods. The lowest reported class coverage was 81% for LoanChecklistController.
-
-The tests exercise EMI calculations, zero interest, policy limits, incomplete configuration, asynchronous jobs, document verification and a bulk update involving 200 applications and 400 document checks.
-
-## Optional checklist setup
+### 2. Add the Lightning checklist
 
 ```sh
 sf project deploy start --target-org PLO_Test --source-dir ui --wait 30
 ```
 
-Add Loan Document Checklist to the Loan Application record page in Lightning App Builder. Save and activate the page. Grant Loan_Checklist_Access to intended reviewers and configure the appropriate record, object and field access separately. Verify a document on a sample application and confirm the checklist updates. The Apex results above do not verify the browser interface.
+In Lightning App Builder, add **Loan Document Checklist** to the Loan Application record page. Save and activate the page. Assign `Loan_Checklist_Access` to reviewers and configure record, object and field access. Verify one of two documents and confirm the checklist refreshes to show one remaining item.
 
-## EMI estimate
+### 3. Configure the demonstration org
 
-Send an authenticated POST request to `/services/apexrest/loan/emi/` with a JSON body such as the following.
+The [Salesforce project](sfdx-project.json) contains three source directories, [schema](schema), [apex](apex) and [ui](ui). The full walkthrough also requires these org-specific steps.
+
+- Add members to the review queue and configure profiles, roles, sharing, user assignments and page layouts.
+- Set the organisation default for **Enable EMI Calculation** in **PLO Automation Settings** to enable automatic estimates on records.
+- Configure the matching and duplicate rules, review Flow, approval process, email actions, reports and dashboards using the [solution design](docs/Solution-Design.md).
+
+## Try the EMI endpoint
+
+Send an authenticated `POST` request to `/services/apexrest/loan/emi/` with a JSON body.
 
 ```json
-{"principal":120000,"annualRate":0,"months":12}
+{
+  "principal": 120000,
+  "annualRate": 0,
+  "months": 12
+}
 ```
 
-The expected monthly instalment is INR 10,000. For automated calculations on records, set the organization default for Enable EMI Calculation in PLO Automation Settings.
-
-
-## Scope of deployment
-
-The Salesforce project uses three source directories. The reports, dashboards, matching and duplicate rules, page layouts, profiles, role hierarchy, sharing rules, approval process, email configuration and flows belong to the demonstration org. Recreate those items separately for the full walkthrough. See the [configuration inventory](docs/Solution-Design.md#automation-inventory) for the intended behavior.
+For this zero-interest loan, expect HTTP 200 with `estimatedEMI` of ₹10,000, `totalPayment` of ₹1,20,000 and `totalInterest` of ₹0. Changing `months` to zero should return HTTP 400.
 
 ## Epics and user stories
+
+<details>
+<summary>View all nine user stories and acceptance checks (US-01 to US-09)</summary>
 
 ### A. Applicant records
 
@@ -135,6 +177,10 @@ The Salesforce project uses three source directories. The reports, dashboards, m
 
 **Acceptance check** A colleague can follow the documented example and locate the reason for a second review in the approval history.
 
-## Scope
+</details>
 
-This academic demonstration uses fictional applicants and example routing rules. Reviewers make the final decisions. The scope ends with the decision notification and excludes live credit checks, disbursement and payment processing.
+## Scope and next steps
+
+This academic demonstration uses fictional records. Reviewers make the lending decision. The project ends at notification and excludes live credit checks, disbursement and payment processing.
+
+Further work could measure time spent specifically in review, test self-approval restrictions and extend [checklist tests](apex/main/default/classes/LoanChecklistControllerTest.cls) for restricted users and failed updates.
