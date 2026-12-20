@@ -71,11 +71,19 @@ global with sharing class LoanEMIRestAPI {
                 months
             );
 
-            Decimal totalPayment =
-                (emi * months).setScale(2);
+            // A zero-rate loan repays exactly the principal. Apply the
+            // rounding difference to the last payment, never to interest.
+            Decimal totalPayment = annualRate == 0
+                ? principal.setScale(2, System.RoundingMode.HALF_UP)
+                : (emi * months).setScale(2);
+            Decimal finalPayment = totalPayment - emi * (months - 1);
+            if (finalPayment < 0) {
+                // Very small principals can round up by more than one instalment.
+                emi = principal.divide(months, 2, System.RoundingMode.DOWN);
+                finalPayment = totalPayment - emi * (months - 1);
+            }
 
-            Decimal totalInterest =
-                (totalPayment - principal).setScale(2);
+            Decimal totalInterest = annualRate == 0 ? 0 : (totalPayment - principal).setScale(2);
 
             // Successful response
             res.statusCode = 200;
@@ -86,6 +94,7 @@ global with sharing class LoanEMIRestAPI {
             responseBody.put('months', months);
             responseBody.put('estimatedEMI', emi);
             responseBody.put('totalPayment', totalPayment);
+            responseBody.put('finalPayment', finalPayment);
             responseBody.put('totalInterest', totalInterest);
             responseBody.put('currency', 'INR');
 

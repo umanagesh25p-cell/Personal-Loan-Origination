@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Verified_Income__c</fullName>
+    <description>Automatically counts the number of verified Income documents associated with a loan application.</description>
+    <inlineHelpText>Displays the total number of verified Income documents for this loan application.</inlineHelpText>
+    <label>Verified Income Count</label>
+    <summaryFilterItems>
+        <field>Document_Check__c.Verified__c</field>
+        <operation>equals</operation>
+        <value>True</value>
+    </summaryFilterItems>
+    <summaryFilterItems>
+        <field>Document_Check__c.Kind__c</field>
+        <operation>equals</operation>
+        <value>Income</value>
+    </summaryFilterItems>
+    <summaryForeignKey>Document_Check__c.Application__c</summaryForeignKey>
+    <summaryOperation>count</summaryOperation>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

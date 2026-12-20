@@ -5,6 +5,8 @@ import { refreshApex } from '@salesforce/apex';
 import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
+const REQUIRED_TYPES = ['Identity', 'Income'];
+
 export default class LoanDocumentChecklist extends LightningElement {
     @api recordId;
     checks = [];
@@ -23,7 +25,14 @@ export default class LoanDocumentChecklist extends LightningElement {
         this.error = error ? this.message(error) : '';
     }
     get hasRows() { return this.checks.length > 0; }
-    get remaining() { return this.checks.filter(row => !row.Verified__c).length; }
+    get missingTypes() {
+        return REQUIRED_TYPES.filter(kind =>
+            !this.checks.some(row => row.Kind__c === kind && row.Verified__c)
+        );
+    }
+    get remaining() { return this.missingTypes.length; }
+    get requiredCount() { return REQUIRED_TYPES.length; }
+    get missingLabel() { return this.missingTypes.join(', '); }
     message(e) { return e?.body?.message || e?.message || 'Check your access and retry.'; }
     toast(title, message, variant) {
         this.dispatchEvent(new ShowToastEvent({ title, message, variant }));

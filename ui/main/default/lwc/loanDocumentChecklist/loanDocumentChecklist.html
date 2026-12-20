@@ -8,8 +8,11 @@
             </template>
             <template lwc:else>
                 <p lwc:if={error} class="slds-text-color_error slds-p-bottom_small" role="alert">{error}</p>
+                <template lwc:else>
+                    <p class="count" aria-live="polite">{remaining} remaining of {requiredCount}</p>
+                    <p lwc:if={remaining}>Still required — {missingLabel}</p>
+                </template>
                 <template lwc:if={hasRows}>
-                    <p class="count" aria-live="polite">{remaining} remaining of {checks.length}</p>
                     <ul>
                         <li for:each={checks} for:item="row" key={row.Id} class="check">
                             <span>{row.Kind__c}</span>

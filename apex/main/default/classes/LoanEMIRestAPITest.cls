@@ -177,4 +177,20 @@ private class LoanEMIRestAPITest {
 
         System.assertEquals(false, result.get('success'));
     }
+
+    @IsTest static void zeroRateRoundingGoesToFinalPayment() {
+        Map<String, Object> down = callAPI(100000, 0, 12);
+        System.assertEquals(8333.33, down.get('estimatedEMI'));
+        System.assertEquals(8333.37, down.get('finalPayment'));
+        System.assertEquals(100000, down.get('totalPayment'));
+        System.assertEquals(0, down.get('totalInterest'));
+        Map<String, Object> up = callAPI(100000, 0, 6);
+        System.assertEquals(16666.67, up.get('estimatedEMI'));
+        System.assertEquals(16666.65, up.get('finalPayment'));
+        System.assertEquals(0, up.get('totalInterest'));
+        Map<String, Object> tiny = callAPI(1, 0, 120);
+        System.assertEquals(0, tiny.get('estimatedEMI'));
+        System.assertEquals(1, tiny.get('finalPayment'));
+        System.assertEquals(0, tiny.get('totalInterest'));
+    }
 }

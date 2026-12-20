@@ -101,4 +101,43 @@ private class LoanChecklistControllerTest {
         expectRejected(dc.Id, dc.Id);
         expectRejected(dc.Application__c, dc.Application__c);
     }
+
+    private static void assertRemaining(Id parentId, Integer expected) {
+        Loan_Application__c loan = [SELECT Remaining_Checks__c FROM Loan_Application__c WHERE Id = :parentId];
+        System.assertEquals(expected, loan.Remaining_Checks__c);
+    }
+
+    @IsTest static void missingIncomeAndDuplicateIdentity() {
+        Id loanId = [SELECT Id FROM Loan_Application__c LIMIT 1].Id;
+        delete [SELECT Id FROM Document_Check__c WHERE Application__c = :loanId AND Kind__c = 'Income'];
+        assertRemaining(loanId, 2);
+        Document_Check__c identity = [SELECT Id, Check_Key__c FROM Document_Check__c WHERE Application__c = :loanId];
+        System.assertEquals(String.valueOf(loanId) + '-Identity', identity.Check_Key__c);
+        LoanChecklistController.verifyCheck(loanId, identity.Id);
+        assertRemaining(loanId, 1);
+        Document_Check__c extra = new Document_Check__c(Application__c = loanId, Kind__c = 'Identity', Verified__c = true);
+        Database.SaveResult duplicate = Database.insert(extra, false);
+        System.assertEquals(false, duplicate.isSuccess());
+        System.assert(duplicate.getErrors()[0].getMessage().contains('already exists'));
+        assertRemaining(loanId, 1);
+        Document_Check__c income = new Document_Check__c(Application__c = loanId, Kind__c = 'Income', Verified__c = true);
+        insert income;
+        assertRemaining(loanId, 0);
+        income.Kind__c = 'Identity';
+        System.assertEquals(false, Database.update(income, false).isSuccess());
+        assertRemaining(loanId, 0);
+    }
+
+    @IsTest static void duplicateInSameInsert() {
+        Id loanId = [SELECT Id FROM Loan_Application__c LIMIT 1].Id;
+        delete [SELECT Id FROM Document_Check__c WHERE Application__c = :loanId];
+        List<Document_Check__c> rows = new List<Document_Check__c>();
+        for (Integer i = 0; i < 2; i++) {
+            rows.add(new Document_Check__c(Application__c = loanId, Kind__c = 'Income'));
+        }
+        Database.SaveResult[] results = Database.insert(rows, false);
+        System.assert(results[0].isSuccess());
+        System.assert(!results[1].isSuccess());
+        assertRemaining(loanId, 2);
+    }
 }
