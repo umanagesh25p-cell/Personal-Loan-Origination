@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Applicant__c</fullName>
+    <description>Links an existing loan applicant to a loan application as a co-applicant or guarantor and supports participation in multiple loan applications.</description>
+    <inlineHelpText>Select the applicant participating as a co-applicant or guarantor in this loan application.</inlineHelpText>
+    <label>Applicant</label>
+    <referenceTo>Loan_Applicant__c</referenceTo>
+    <relationshipLabel>Application Parties</relationshipLabel>
+    <relationshipName>Party_Links</relationshipName>
+    <relationshipOrder>1</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

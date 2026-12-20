@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Existing_EMI__c</fullName>
+    <defaultValue>0</defaultValue>
+    <description>Stores the applicant&apos;s total existing monthly loan instalments in Indian Rupees to evaluate current financial commitments and repayment capacity.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Enter the total monthly EMI of all existing loans. Enter 0 if the applicant has no existing loans.</inlineHelpText>
+    <label>Existing EMI (INR)</label>
+    <precision>13</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

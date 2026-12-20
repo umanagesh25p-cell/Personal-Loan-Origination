@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>Controls the execution of Personal Loan Origination Apex automation, allowing administrators to enable or disable automatic EMI calculations for loan applications.</description>
+    <enableFeeds>false</enableFeeds>
+    <label>PLO Automation Settings</label>
+    <visibility>Public</visibility>
+</CustomObject>

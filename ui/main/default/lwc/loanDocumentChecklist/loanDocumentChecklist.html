@@ -1,0 +1,28 @@
+<template>
+    <lightning-card title="Document Checklist" icon-name="standard:task">
+        <lightning-button-icon slot="actions" icon-name="utility:refresh" alternative-text="Refresh checklist"
+            onclick={refresh} disabled={busy}></lightning-button-icon>
+        <div class="panel slds-is-relative slds-p-horizontal_medium">
+            <template lwc:if={loading}>
+                <lightning-spinner alternative-text="Loading documents" size="small"></lightning-spinner>
+            </template>
+            <template lwc:else>
+                <p lwc:if={error} class="slds-text-color_error slds-p-bottom_small" role="alert">{error}</p>
+                <template lwc:if={hasRows}>
+                    <p class="count" aria-live="polite">{remaining} remaining of {checks.length}</p>
+                    <ul>
+                        <li for:each={checks} for:item="row" key={row.Id} class="check">
+                            <span>{row.Kind__c}</span>
+                            <span lwc:if={row.Verified__c} class="verified">Verified</span>
+                            <lightning-button lwc:else label="Mark verified" variant="brand-outline"
+                                data-id={row.Id} onclick={verify} disabled={busy}></lightning-button>
+                        </li>
+                    </ul>
+                </template>
+                <p lwc:elseif={error}>Use Refresh to try again.</p>
+                <p lwc:else>No document checks yet. Add a check to this application and refresh.</p>
+                <lightning-spinner lwc:if={busy} alternative-text="Updating checklist" size="small"></lightning-spinner>
+            </template>
+        </div>
+    </lightning-card>
+</template>

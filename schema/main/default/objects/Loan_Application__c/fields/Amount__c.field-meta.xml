@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Amount__c</fullName>
+    <description>Stores the personal loan amount requested by the applicant in Indian Rupees for eligibility assessment and EMI calculation.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Enter the requested loan amount in Indian Rupees. Example: 500000 for a loan of ₹5 lakh.</inlineHelpText>
+    <label>Amount (INR)</label>
+    <precision>13</precision>
+    <required>true</required>
+    <scale>2</scale>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

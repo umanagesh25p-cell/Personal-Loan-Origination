@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Annual_Rate__c</fullName>
+    <description>Stores the annual interest rate applicable to the personal loan for calculating monthly instalments and repayment amounts.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Enter the annual interest rate as a number. For example, enter 12.50 for an interest rate of 12.50%.</inlineHelpText>
+    <label>Annual Rate (%)</label>
+    <precision>5</precision>
+    <required>true</required>
+    <scale>2</scale>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

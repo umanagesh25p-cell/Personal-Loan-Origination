@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Monthly_Income_Required</fullName>
+    <active>true</active>
+    <description>Ensures monthly income is provided for every loan application.</description>
+    <errorConditionFormula>ISBLANK(Income__c)</errorConditionFormula>
+    <errorMessage>Please enter the applicant&apos;s monthly income.</errorMessage>
+</ValidationRule>

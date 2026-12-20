@@ -1,0 +1,16 @@
+{
+  "packageDirectories": [
+    {
+      "path": "schema",
+      "default": true
+    },
+    {
+      "path": "apex"
+    },
+    {
+      "path": "ui"
+    }
+  ],
+  "namespace": "",
+  "sourceApiVersion": "68.0"
+}

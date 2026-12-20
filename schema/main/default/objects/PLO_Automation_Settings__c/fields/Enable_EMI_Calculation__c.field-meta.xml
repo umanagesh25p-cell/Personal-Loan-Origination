@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Enable_EMI_Calculation__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Controls whether automatic EMI calculation is enabled for loan applications during record creation and updates.</description>
+    <inlineHelpText>Select this checkbox to enable automatic EMI calculation. Clear it to temporarily disable EMI automation.</inlineHelpText>
+    <label>Enable EMI Calculation</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

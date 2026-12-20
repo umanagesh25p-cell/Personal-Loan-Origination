@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Follow_Up__c</fullName>
+    <description>Stores the scheduled follow-up date for pending loan applications to help loan officers complete outstanding verification and processing activities.</description>
+    <inlineHelpText>Indicates the date on which the loan officer should follow up regarding the pending loan application.</inlineHelpText>
+    <label>Follow Up</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

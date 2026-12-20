@@ -1,12 +1,16 @@
 # Personal Loan Origination
 
-Banking & Retail Lending | Meridian National Bank
+A Salesforce project by Duda Uma Nagesh, ANITS.
 
-**Project status** — Planning and documentation. Salesforce implementation and testing are pending.
+Loan officers can record applicants and loan terms, estimate monthly instalments (EMIs) and verify supporting documents. The Apex trigger checks loan terms against configurable policy limits and flags applications for senior approval. The Lightning component displays the documents linked to a loan and refreshes after verification.
+
+**20 December 2026** · Second Salesforce org · **92% org-wide Apex coverage** · **100% pass rate**
+
+[Problem statement](Personal-Loan-Origination-Problem-Statement.pdf) · [Solution design and acceptance script](docs/Solution-Design.md) · [Field dictionary](docs/field-dictionary.csv)
 
 ## Project overview
 
-Meridian National Bank needs one way to track personal loan requests from branches, online forms and bulk uploads. Loan officers will use Salesforce to check documents and submit complete requests. Reviewers will record decisions, and managers will monitor pending work.
+Meridian National Bank receives personal loan requests from branches, online forms and bulk files. Salesforce links the request to a borrower, tracks supporting documents and routes complete cases for a decision. Managers can compare review queues by stage, channel and age.
 
 ## Problem statement
 
@@ -21,6 +25,59 @@ A branch officer can receive a request online and again in a spreadsheet. If bot
 - Route high-value requests to a second reviewer.
 - Record decisions and notify applicants of the outcome.
 - Show managers where applications are waiting and for how long.
+
+## Source
+
+| Directory | Contents |
+| --- | --- |
+| schema | Loan Applicant, Loan Application, Application Party and Document Check, validation rules, loan policy, automation settings, EMI event, review queue and test permissions |
+| apex | EMI calculators and REST endpoint, triggers, event publisher and subscriber, batch and scheduled jobs, checklist controller and tests |
+| ui | Loan Document Checklist Lightning web component and controller access permission set |
+
+The source covers the loan schema, Apex and checklist. Configure queue members, user assignments, Lightning pages, flows and approvals separately. The queue has no source-org members. The org-wide automation setting is separate from its definition.
+
+## Reproduce the Apex test run
+
+Use Salesforce CLI and a fresh Developer Edition org with API 68.0 support and synthetic data. Run each command from the repository root. For an already connected org, use its alias and skip login.
+
+```sh
+sf org login web --alias PLO_Test
+sf project deploy start --target-org PLO_Test --source-dir schema --wait 30
+sf org assign permset --target-org PLO_Test --name PLO_Apex_Test_Access
+sf project deploy start --target-org PLO_Test --source-dir apex --test-level RunLocalTests --wait 30
+sf apex run test --target-org PLO_Test --test-level RunLocalTests --code-coverage --result-format human --wait 30
+```
+
+Use the test permission set only for the test administrator in an isolated org. It grants write access to loan and financial fields for test setup. Remove the assignment after testing. Give business users access according to their roles.
+
+## Verification
+
+The second org reported **92% org-wide Apex coverage**, a **100% pass rate** and zero failures or skips on 20 December 2026. The deployment reported 49 passing tests. The separate CLI summary reported 53 tests and listed four test setup methods. The lowest reported class coverage was 81% for LoanChecklistController.
+
+The tests exercise EMI calculations, zero interest, policy limits, incomplete configuration, asynchronous jobs, document verification and a bulk update involving 200 applications and 400 document checks.
+
+## Optional checklist setup
+
+```sh
+sf project deploy start --target-org PLO_Test --source-dir ui --wait 30
+```
+
+Add Loan Document Checklist to the Loan Application record page in Lightning App Builder. Save and activate the page. Grant Loan_Checklist_Access to intended reviewers and configure the appropriate record, object and field access separately. Verify a document on a sample application and confirm the checklist updates. The Apex results above do not verify the browser interface.
+
+## EMI estimate
+
+Send an authenticated POST request to `/services/apexrest/loan/emi/` with a JSON body such as the following.
+
+```json
+{"principal":120000,"annualRate":0,"months":12}
+```
+
+The expected monthly instalment is INR 10,000. For automated calculations on records, set the organization default for Enable EMI Calculation in PLO Automation Settings.
+
+
+## Scope of deployment
+
+The Salesforce project uses three source directories. The reports, dashboards, matching and duplicate rules, page layouts, profiles, role hierarchy, sharing rules, approval process, email configuration and flows belong to the demonstration org. Recreate those items separately for the full walkthrough. See the [configuration inventory](docs/Solution-Design.md#automation-inventory) for the intended behavior.
 
 ## Epics and user stories
 

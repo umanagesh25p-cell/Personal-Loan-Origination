@@ -1,0 +1,35 @@
+Object,Field,Label,Type,Required at field level,Relationship target,Constraints and derivation,Description
+Application_Party__c,Applicant__c,Applicant,MasterDetail,Yes,Loan_Applicant__c,,Links an existing loan applicant to a loan application as a co-applicant or guarantor and supports participation in multiple loan applications.
+Application_Party__c,Application__c,Application,MasterDetail,Yes,Loan_Application__c,,Links each application party record to its corresponding loan application for managing co-applicants and guarantors.
+Application_Party__c,Role__c,Role,Picklist,Yes,,Co-applicant | Guarantor,Identifies the role of an additional participant associated with a personal loan application.
+Document_Check__c,Application__c,Application,MasterDetail,Yes,Loan_Application__c,,Links each document verification record to its corresponding loan application for tracking document verification and application readiness.
+Document_Check__c,Check_Key__c,Check Key,Text,No,,unique | length 80,Stores a unique combination of the loan application identifier and document type to prevent duplicate document verification records.
+Document_Check__c,Kind__c,Document Type,Picklist,Yes,,Identity | Income,Identifies the category of document submitted by the applicant for personal loan verification.
+Document_Check__c,Verified__c,Verified,Checkbox,No,,defaultValue false,Indicates whether the submitted document has been reviewed and verified by the authorised loan officer.
+EMI_Calculated__e,Application_Number__c,Application Number,Text,Yes,,length 30,Stores the unique loan application number associated with the EMI calculation event.
+EMI_Calculated__e,Calculated_EMI__c,Calculated EMI,Number,Yes,,precision 15 | scale 2,Stores the calculated monthly EMI amount in INR for the associated loan application.
+EMI_Calculated__e,Calculation_Source__c,Calculation Source,Text,Yes,,length 50,Identifies the Apex process responsible for calculating the EMI and publishing the platform event.
+EMI_Calculated__e,Loan_Application_ID__c,Loan Application ID,Text,Yes,,length 18,Stores the unique Salesforce record ID of the loan application for which the EMI was calculated.
+Loan_Applicant__c,Active__c,Active,Checkbox,No,,defaultValue true,Indicates whether the loan applicant is active and available for new loan applications.
+Loan_Applicant__c,Customer_Key__c,Customer Key,Text,Yes,,unique | externalId | length 48,"Unique reference used to identify loan applicants, prevent duplicate customer keys and match existing records during data imports."
+Loan_Applicant__c,Demo_Email__c,Demo Email,Email,No,,,Stores the applicant's email address for testing loan application status updates and approval notifications.
+Loan_Application__c,Amount__c,Amount (INR),Number,Yes,,trackHistory | precision 13 | scale 2,Stores the personal loan amount requested by the applicant in Indian Rupees for eligibility assessment and EMI calculation.
+Loan_Application__c,Annual_Rate__c,Annual Rate (%),Number,Yes,,trackHistory | precision 5 | scale 2,Stores the annual interest rate applicable to the personal loan for calculating monthly instalments and repayment amounts.
+Loan_Application__c,Applicant__c,Applicant,Lookup,Yes,Loan_Applicant__c,filter Loan_Applicant__c.Active__c equals True,Links each personal loan application to its primary applicant and allows one applicant to submit multiple loan applications.
+Loan_Application__c,Channel__c,Channel,Picklist,Yes,,Branch | Online | Bulk,Identifies the source through which the personal loan application was received.
+Loan_Application__c,Decision_Email__c,Decision Email,Email,No,,,Stores the recipient email address for automated loan application approval and rejection notifications.
+Loan_Application__c,EMI__c,Estimated EMI (INR),Number,No,,precision 15 | scale 2,"Stores the estimated monthly loan instalment calculated automatically using the loan amount, annual interest rate and repayment term."
+Loan_Application__c,Existing_EMI__c,Existing EMI (INR),Number,No,,precision 13 | scale 2 | defaultValue 0,Stores the applicant's total existing monthly loan instalments in Indian Rupees to evaluate current financial commitments and repayment capacity.
+Loan_Application__c,Follow_Up__c,Follow Up,Date,No,,trackHistory,Stores the scheduled follow-up date for pending loan applications to help loan officers complete outstanding verification and processing activities.
+Loan_Application__c,Income__c,Monthly Income (INR),Number,No,,precision 13 | scale 2,Stores the applicant's monthly income in Indian Rupees for evaluating loan eligibility and repayment capacity.
+Loan_Application__c,Months__c,Term (months),Number,Yes,,trackHistory | precision 3 | scale 0,Stores the loan repayment duration in months for calculating monthly instalments and assessing repayment eligibility.
+Loan_Application__c,Remaining_Checks__c,Remaining Checks,Number,No,,"precision 18 | scale 0 | formula MAX(0, 2 - Verified_Count__c)",Automatically calculates the number of pending document verifications required to complete the loan application checklist.
+Loan_Application__c,Request_Key__c,Request Key,Text,Yes,,unique | externalId | length 48,Stores a unique reference for each loan application to prevent duplicate requests and support data imports.
+Loan_Application__c,Requires_Senior_Approval__c,Requires Senior Approval,Checkbox,No,,defaultValue true,Indicates whether the loan requires senior management approval based on the configured loan policy threshold.
+Loan_Application__c,Stage__c,Stage,Picklist,No,,trackHistory | Draft | Under Review | Approved | Rejected,Tracks the current processing stage of a personal loan application from initial creation to final approval or rejection.
+Loan_Application__c,Verified_Count__c,Verified Checks,Summary,No,,summaryOperation count | summaryForeignKey Document_Check__c.Application__c | filter Document_Check__c.Verified__c equals True,Automatically counts the number of successfully verified documents associated with a loan application.
+Loan_Policy__mdt,Batch_Size__c,Batch Size,Number,Yes,,precision 4 | scale 0,Defines the number of loan application records processed in each execution of the Batch Apex job.
+Loan_Policy__mdt,Max_Annual_Rate__c,Maximum Annual Interest Rate,Number,Yes,,precision 5 | scale 2,Defines the maximum annual interest rate permitted for personal loan applications.
+Loan_Policy__mdt,Max_Tenure__c,Maximum Loan Tenure,Number,Yes,,precision 3 | scale 0,Defines the maximum permitted repayment tenure in months for personal loan applications.
+Loan_Policy__mdt,Senior_Amount__c,Senior Approval Amount,Number,Yes,,precision 15 | scale 2,Defines the loan amount threshold above which Senior Management approval is required after Branch Manager approval.
+PLO_Automation_Settings__c,Enable_EMI_Calculation__c,Enable EMI Calculation,Checkbox,No,,defaultValue true,Controls whether automatic EMI calculation is enabled for loan applications during record creation and updates.

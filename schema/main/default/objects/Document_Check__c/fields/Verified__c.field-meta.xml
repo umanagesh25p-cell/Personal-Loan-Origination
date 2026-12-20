@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Verified__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Indicates whether the submitted document has been reviewed and verified by the authorised loan officer.</description>
+    <inlineHelpText>Select this checkbox after successfully verifying the submitted document.</inlineHelpText>
+    <label>Verified</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

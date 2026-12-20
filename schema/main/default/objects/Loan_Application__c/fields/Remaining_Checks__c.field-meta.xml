@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Remaining_Checks__c</fullName>
+    <description>Automatically calculates the number of pending document verifications required to complete the loan application checklist.</description>
+    <externalId>false</externalId>
+    <formula>MAX(0, 2 - Verified_Count__c)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Displays how many required document checks are still pending verification.</inlineHelpText>
+    <label>Remaining Checks</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>
